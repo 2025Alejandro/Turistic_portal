@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f8f5f2;
+  --foreground: #2d3748;
+  --mexico-primary: #c24d2c;
+  --mexico-secondary: #1a4e5d;
+  --mexico-accent: #e6af2e;
+  --mexico-bg: #f8f5f2;
+  --mexico-light: #ffffff;
+}
+
+body {
+  background: var(--mexico-bg);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--mexico-primary);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a03b1e;
+}
+
+/* Leaflet map fix (Next.js) */
+.leaflet-bottom,
+.leaflet-control,
+.leaflet-pane {
+  z-index: 0;
+}
