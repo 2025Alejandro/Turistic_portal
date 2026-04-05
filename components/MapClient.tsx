@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -16,63 +15,79 @@ type MarkerType = {
   icon: string;
 };
 
-function CenterOnMexico() {
-  const map = useMap();
-  map.setView([23.6345, -102.5528], 5);
-  return null;
-}
+const MEXICO_CENTER: L.LatLngTuple = [23.6345, -102.5528];
+const DEFAULT_ZOOM = 5;
 
 export default function MapClient({ markers }: { markers: MarkerType[] }) {
   const router = useRouter();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const routerRef = useRef(router);
+  routerRef.current = router;
 
-  const defaultIcon = useCallback(() => {
-    return L.divIcon({
-      className: "custom-marker",
-      html: `<span style="font-size:24px">📍</span>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 32],
+  const markersKey = useMemo(
+    () => markers.map((m) => `${m.id}-${m.slug}`).join("|"),
+    [markers]
+  );
+
+  const markerIcon = useMemo(
+    () =>
+      L.divIcon({
+        className: "custom-marker",
+        html: `<span style="font-size:24px">📍</span>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 32],
+      }),
+    []
+  );
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.remove();
+      mapInstanceRef.current = null;
+    }
+
+    const map = L.map(el, {
+      center: MEXICO_CENTER,
+      zoom: DEFAULT_ZOOM,
+      scrollWheelZoom: true,
     });
-  }, []);
+
+    mapInstanceRef.current = map;
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    const openDestino = (slug: string) => {
+      routerRef.current.push(`/destino/${slug}`);
+    };
+
+    markers.forEach((m) => {
+      const marker = L.marker([m.lat, m.lng], { icon: markerIcon }).addTo(map);
+      marker.bindTooltip(
+        `${m.icon} ${m.name} — ${m.category}\n(Clic para ver la ficha)`,
+        { direction: "top", sticky: true }
+      );
+      marker.on("click", () => {
+        openDestino(m.slug);
+      });
+    });
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+    };
+  }, [markersKey, markerIcon, markers]);
 
   return (
-    <div className="w-full h-[500px]">
-      <MapContainer
-        center={[23.6345, -102.5528]}
-        zoom={5}
-        className="w-full h-full"
-        scrollWheelZoom={true}
-      >
-        <CenterOnMexico />
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        {markers.map((m) => (
-          <Marker
-            key={m.id}
-            position={[m.lat, m.lng]}
-            icon={defaultIcon()}
-            eventHandlers={{
-              click: () => router.push(`/destino/${m.slug}`),
-            }}
-          >
-            <Popup>
-              <div className="text-center min-w-[140px]">
-                <span className="text-2xl block mb-1">{m.icon}</span>
-                <p className="font-bold text-gray-800">{m.name}</p>
-                <p className="text-xs text-gray-500">{m.category}</p>
-                <button
-                  type="button"
-                  onClick={() => router.push(`/destino/${m.slug}`)}
-                  className="mt-2 text-sm text-mexico-primary font-medium hover:underline"
-                >
-                  Ver ficha →
-                </button>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
-      </MapContainer>
-    </div>
+    <div
+      ref={containerRef}
+      className="w-full h-[500px] relative z-0 rounded-xl overflow-hidden bg-gray-100"
+    />
   );
 }

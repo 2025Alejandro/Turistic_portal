@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { destinations, getDestinationsByCategory } from "@/lib/destinations";
+import { getDestinationsByCategory } from "@/lib/destinations";
 import { CATEGORY_LABELS, CATEGORY_SLUGS } from "@/lib/types/destination";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import DestinationCard from "@/components/DestinationCard";
@@ -12,7 +12,7 @@ export async function generateStaticParams() {
   return Object.values(CATEGORY_SLUGS).map((slug) => ({ slug: slug as string }));
 }
 
-export default function CategoriaPage({
+export default async function CategoriaPage({
   params,
 }: {
   params: Promise<{ slug: string }>;

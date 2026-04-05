@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { destinations } from "@/lib/destinations";
@@ -16,6 +16,8 @@ const MapClient = dynamic(() => import("@/components/MapClient"), {
 });
 
 export default function MapaPage() {
+  const mapInstanceKey = useId().replace(/:/g, "");
+
   const markers = useMemo(
     () =>
       destinations.map((d) => ({
@@ -45,7 +47,7 @@ export default function MapaPage() {
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="rounded-xl overflow-hidden border border-gray-200 shadow-lg bg-white">
-          <MapClient markers={markers} />
+          <MapClient key={mapInstanceKey} markers={markers} />
         </div>
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
           {destinations.map((d) => (
