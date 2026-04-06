@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { Montserrat, Lato } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+const Navbar = dynamic(() => import("@/components/Navbar"), {
+  ssr: true,
+  loading: () => (
+    <div
+      className="h-16 bg-mexico-secondary border-b border-white/10"
+      aria-label="Cargando navegación"
+    />
+  ),
+});
 
 const montserrat = Montserrat({
   variable: "--font-display",

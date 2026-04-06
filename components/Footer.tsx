@@ -17,7 +17,10 @@ export default function Footer() {
               <li><Link href="/explorar" className="hover:text-mexico-accent transition-colors">Todos los destinos</Link></li>
               <li><Link href="/mapa" className="hover:text-mexico-accent transition-colors">Mapa interactivo</Link></li>
               <li><Link href="/estadisticas" className="hover:text-mexico-accent transition-colors">Estadísticas</Link></li>
+              <li><Link href="/buscar" className="hover:text-mexico-accent transition-colors">Buscar</Link></li>
+              <li><Link href="/planificador" className="hover:text-mexico-accent transition-colors">Planificador</Link></li>
               <li><Link href="/comparar" className="hover:text-mexico-accent transition-colors">Comparar destinos</Link></li>
+              <li><Link href="/acerca" className="hover:text-mexico-accent transition-colors">Acerca del proyecto</Link></li>
               <li><Link href="/recorridos" className="hover:text-mexico-accent transition-colors">Recorridos temáticos</Link></li>
             </ul>
           </div>

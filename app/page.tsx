@@ -23,7 +23,9 @@ export default function HomePage() {
             </div>
             <div>
               <h3 className="font-bold text-gray-800">Explorar</h3>
-              <p className="text-sm text-gray-500">Filtra los 20 destinos por categoría y presupuesto</p>
+              <p className="text-sm text-gray-500">
+                Filtra {destinations.length} destinos (México 100) por categoría, macro región y presupuesto
+              </p>
             </div>
           </Link>
           <Link

@@ -1,60 +1,33 @@
-# Dependencies
-node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# Dependencias
+node_modules/
 
 # Next.js
 .next/
 out/
 
-# Build / Production
-/build
-dist
-
-# Testing
-coverage
-*.lcov
-
-# Environment
+# Entorno (secretos)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 .env*.local
 
 # Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 *.log
+npm-debug.log*
 
-# Vercel
+# Pruebas
+coverage/
+
+# Cachés y despliegue
 .vercel
-
-# TypeScript
 *.tsbuildinfo
-next-env.d.ts
+.eslintcache
+.turbo
 
-# IDE / Editor
-.idea
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
+# IDE
+.idea/
 
-# OS
+# Sistema
 .DS_Store
 Thumbs.db
 
-# Misc
+# Certificados locales
 *.pem
-.turbo
-
-# Docker (opcional: ignora overrides locales)
-# docker-compose.override.yml

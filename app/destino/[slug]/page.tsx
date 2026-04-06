@@ -4,6 +4,7 @@ import { getDestinationBySlug, getRelatedDestinations } from "@/lib/destinations
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CATEGORY_LABELS, CATEGORY_SLUGS } from "@/lib/types/destination";
 import DestinationCard from "@/components/DestinationCard";
+import DestinationDetailSections from "@/components/DestinationDetailSections";
 
 export async function generateStaticParams() {
   const { destinations } = await import("@/lib/destinations");
@@ -24,6 +25,17 @@ export async function generateMetadata({
   };
 }
 
+const quickLinks = [
+  { href: "#caracteristicas", label: "Características" },
+  { href: "#economia-informe", label: "Informe" },
+  { href: "#comparaciones", label: "Comparaciones" },
+  { href: "#vibe", label: "Ambiente" },
+  { href: "#clima", label: "Clima" },
+  { href: "#experiencias", label: "Experiencias" },
+  { href: "#hoteles", label: "Hoteles" },
+  { href: "#faq", label: "FAQ" },
+];
+
 export default async function DestinoPage({
   params,
 }: {
@@ -36,8 +48,26 @@ export default async function DestinoPage({
   const related = getRelatedDestinations(dest);
   const categoryLabel = CATEGORY_LABELS[dest.category] || dest.category;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristDestination",
+    name: dest.name,
+    description: dest.description,
+    touristType: dest.idealTravelerProfile,
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: dest.lat,
+      longitude: dest.lng,
+    },
+    containedInPlace: {
+      "@type": "AdministrativeArea",
+      name: dest.location,
+    },
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="bg-mexico-secondary text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Breadcrumbs
@@ -55,85 +85,65 @@ export default async function DestinoPage({
               <h1 className="text-3xl sm:text-4xl font-bold font-[family-name:var(--font-display)]">
                 {dest.name} {dest.icon}
               </h1>
-              <p className="text-white/90 text-sm mt-1">📍 {dest.location}</p>
+              <p className="text-white/90 text-sm mt-1">
+                📍 {dest.location} · {dest.region}
+              </p>
             </div>
-            <Link
-              href="/mapa"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors"
-            >
-              Ver en mapa
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/mapa"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors"
+              >
+                Ver en mapa
+              </Link>
+              <Link
+                href={`/comparar?a=${encodeURIComponent(dest.slug)}`}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors"
+              >
+                Añadir a comparar
+              </Link>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            <section className="bg-white rounded-xl shadow-md border border-gray-100 p-6">
-              <h2 className="font-bold text-mexico-primary mb-2 border-b border-gray-100 pb-2">
-                Descripción
-              </h2>
-              <p className="text-gray-600 leading-relaxed text-justify">
-                {dest.description}
-              </p>
-            </section>
-            <section className="bg-orange-50 rounded-xl border-l-4 border-mexico-primary p-4">
-              <h2 className="font-bold text-mexico-primary text-sm mb-1">
-                💡 Dato curioso
-              </h2>
-              <p className="text-gray-700 text-sm italic">{dest.funFact}</p>
-            </section>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="bg-gray-50 p-4 rounded-xl text-center">
-                <div className="text-2xl">📅</div>
-                <div className="text-xs text-gray-500 uppercase mt-1">Días rec.</div>
-                <div className="font-bold text-mexico-secondary">
-                  {dest.days} {dest.days === 1 ? "día" : "días"}
-                </div>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-xl text-center">
-                <div className="text-2xl">💸</div>
-                <div className="text-xs text-gray-500 uppercase mt-1">Costo</div>
-                <div className="font-bold text-mexico-secondary">{dest.cost}</div>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-xl text-center">
-                <div className="text-2xl">⭐</div>
-                <div className="text-xs text-gray-500 uppercase mt-1">Rating</div>
-                <div className="font-bold text-mexico-secondary">
-                  {dest.rating}/5
-                </div>
-              </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <aside className="lg:col-span-3 order-2 lg:order-1">
+            <div className="lg:sticky lg:top-24 space-y-4">
+              <nav
+                className="bg-white rounded-xl shadow-md border border-gray-100 p-4"
+                aria-label="En esta ficha"
+              >
+                <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Saltar a</p>
+                <ul className="space-y-1 text-sm">
+                  {quickLinks.map((l) => (
+                    <li key={l.href}>
+                      <a href={l.href} className="text-mexico-primary hover:underline">
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <Link
+                href="/planificador"
+                className="block w-full text-center py-3 rounded-xl bg-mexico-primary text-white text-sm font-medium hover:opacity-90 transition-opacity"
+              >
+                Planificar con presupuesto
+              </Link>
+              <Link
+                href="/explorar"
+                className="block w-full text-center py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors text-sm"
+              >
+                ← Volver al explorador
+              </Link>
             </div>
-          </div>
-          <div className="space-y-6">
-            <section className="bg-white rounded-xl shadow-md border border-gray-100 p-6">
-              <h2 className="font-bold text-mexico-primary mb-2 border-b border-gray-100 pb-2">
-                🗣️ Reseña real
-              </h2>
-              <blockquote className="italic text-gray-600 bg-gray-50 p-4 rounded-r-lg border-l-2 border-gray-300">
-                &ldquo;{dest.review}&rdquo;
-                <footer className="text-right text-xs font-bold mt-2 text-gray-400">
-                  — {dest.reviewer}
-                </footer>
-              </blockquote>
-            </section>
-            <section className="bg-white rounded-xl shadow-md border border-gray-100 p-6">
-              <h2 className="font-bold text-mexico-primary mb-2 border-b border-gray-100 pb-2">
-                🗺️ Tips de viajero
-              </h2>
-              <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
-                {dest.tips.map((tip, i) => (
-                  <li key={i}>{tip}</li>
-                ))}
-              </ul>
-            </section>
-            <Link
-              href="/explorar"
-              className="block w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium text-center transition-colors"
-            >
-              ← Volver a la lista
-            </Link>
+          </aside>
+          <div className="lg:col-span-9 order-1 lg:order-2">
+            <article className="bg-white rounded-xl shadow-md border border-gray-100 p-6 md:p-8">
+              <DestinationDetailSections dest={dest} />
+            </article>
           </div>
         </div>
 

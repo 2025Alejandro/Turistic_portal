@@ -1,10 +1,32 @@
-version: "3.8"
+# México Explorer — construcción y ejecución en contenedor
+#
+# Uso (desde esta carpeta Turistic_portal):
+#   docker compose build --no-cache
+#   docker compose up -d
+#
+# La imagen ejecuta en build: npm ci → generate:data → build (Next standalone).
 
 services:
   mexico-explorer:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mexico-explorer:2.0.0
     ports:
       - "3000:3000"
     restart: unless-stopped
     environment:
-      - NODE_ENV=production
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 50s

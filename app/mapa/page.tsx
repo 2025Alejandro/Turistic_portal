@@ -40,8 +40,9 @@ export default function MapaPage() {
           <h1 className="text-3xl font-bold text-mexico-secondary font-[family-name:var(--font-display)]">
             Mapa de destinos
           </h1>
-          <p className="mt-2 text-gray-600">
-            Ubicación de los 20 destinos en México. Haz clic en un marcador para ir a la ficha del destino.
+          <p className="mt-2 text-gray-600 max-w-2xl">
+            Ubicación de los {destinations.length} destinos del catálogo México 100. Los marcadores cercanos se agrupan
+            en clusters: amplía el zoom o haz clic en un cluster para desplegarlo. Clic en un pin abre la ficha.
           </p>
         </div>
       </div>
